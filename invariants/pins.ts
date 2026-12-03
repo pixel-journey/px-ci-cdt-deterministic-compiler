@@ -35,3 +35,13 @@ export function documentsWerror(workflowText: string): boolean {
 export function documentsSecondaryPin(workflowText: string): boolean {
   return workflowText.includes(SECONDARY_IMAGE);
 }
+
+/** How many owned compile flags are documented in this lab. */
+export function ownedFlagCount(): number {
+  return OWNED_FLAGS.length;
+}
+
+/** Count of OWNED_FLAGS that appear as substrings in the workflow text. */
+export function documentedOwnedFlagCount(workflowText: string): number {
+  return OWNED_FLAGS.filter((flag) => workflowText.includes(flag)).length;
+}
