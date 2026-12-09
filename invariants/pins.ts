@@ -45,3 +45,8 @@ export function ownedFlagCount(): number {
 export function documentedOwnedFlagCount(workflowText: string): number {
   return OWNED_FLAGS.filter((flag) => workflowText.includes(flag)).length;
 }
+
+/** True when every owned flag appears in the text. Not a verified wasm. */
+export function documentsAllOwnedFlags(workflowText: string): boolean {
+  return documentedOwnedFlagCount(workflowText) === ownedFlagCount();
+}
