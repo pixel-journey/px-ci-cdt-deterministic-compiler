@@ -10,12 +10,13 @@ GitHub Actions workflows that compile the `ping` contract with a **digest-pinned
 
 PR CI compiled `ping` twice with the digest pin and recorded matching hashes. See [VERIFICATION-LOG.md](VERIFICATION-LOG.md).
 
-This is **not** the org’s production compile pipeline. Day-to-day builds stay on [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler).
+This is **not** the org’s day-to-day compile pipeline. Day-to-day builds run in [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler), which is **private**: if you are not a member of the Pixel Journey organization you cannot open that link. You do not need it to use this repository. For a shared, public compile workflow, see the reusable contract compile in [pixel-journey-standards](https://github.com/pixel-journey/pixel-journey-standards/blob/reusable-ci-v1.1.0/.github/workflows/reusable-antelope-contract-compile.yml) (`reusable-antelope-contract-compile.yml`, tag `reusable-ci-v1.1.0`).
 
 | Repo | Job |
 | --- | --- |
 | **This repo** | Digest-pinned CDT compile of `contracts/ping/ping.cpp`, double-compile check, SHA-256 manifest |
-| **wax-contract-compiler** | Day-to-day: drop C++ → CI → wasm, audit, checksums, releases |
+| **wax-contract-compiler** (private) | Day-to-day: drop C++ → CI → wasm, audit, checksums, releases |
+| **pixel-journey-standards** (public) | Reusable contract compile workflow; public educational contract repos such as [wax-contract-amm-constant-product](https://github.com/pixel-journey/wax-contract-amm-constant-product) use it to compile their C++ without the private compiler tree |
 
 ---
 
@@ -70,7 +71,8 @@ jobs:
 
 ## Related
 
-- Production compiler: [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler)
+- Day-to-day compiler (private): [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler)
+- Public reusable compile workflow: [pixel-journey-standards reusable-antelope-contract-compile.yml](https://github.com/pixel-journey/pixel-journey-standards/blob/reusable-ci-v1.1.0/.github/workflows/reusable-antelope-contract-compile.yml)
 - Template pin: [px-antelope-contract-template#1](https://github.com/pixel-journey/px-antelope-contract-template/pull/1)
 - Index: `px-contract-examples-vault`
 
