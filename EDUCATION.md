@@ -62,7 +62,7 @@ A compile claim becomes VERIFIED only when all of these exist:
 3. A sentence that names **which file** and **which image digest** produced it.
 4. For reproducibility: that run compiled twice and the hashes matched.
 
-Do not invent a SHA-256. A local compile is a development check. CI is the claim.
+Do not invent a SHA-256. A local compile is a development check. CI is the claim. The recorded `ping` hashes from this repo's PR CI are in [VERIFICATION-LOG.md](VERIFICATION-LOG.md).
 
 ### Exercise
 

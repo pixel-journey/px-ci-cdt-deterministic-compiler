@@ -1,7 +1,8 @@
 # Workflow Contract
 
 **Repo:** `px-ci-cdt-deterministic-compiler`  
-**Trust:** digest-pinned compile
+**Trust:** digest-pinned compile  
+**Recorded hashes:** [VERIFICATION-LOG.md](../VERIFICATION-LOG.md)
 
 ---
 

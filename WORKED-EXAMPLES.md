@@ -11,7 +11,7 @@ File: `.github/workflows/px-contract-build.yml`
 | Source | `contracts/ping/ping.cpp` |
 | Outputs | `build/ping.wasm`, `build/ping.abi`, `manifest.sha256` |
 
-The job compiles twice (`build/pass-a` and `build/pass-b`) and `cmp`s the artifacts.
+The job compiles twice (`build/pass-a` and `build/pass-b`) and `cmp`s the artifacts. Recorded hashes from PR CI are in [VERIFICATION-LOG.md](VERIFICATION-LOG.md).
 
 ## Reusable workflow
 

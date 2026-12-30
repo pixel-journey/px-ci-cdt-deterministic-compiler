@@ -8,6 +8,8 @@ GitHub Actions workflows that compile the `ping` contract with a **digest-pinned
 
 **Honesty rule:** A hash is claimed only after a recorded Actions run of this repository produces that hash. YAML text is not a wasm.
 
+PR CI compiled `ping` twice with the digest pin and recorded matching hashes. See [VERIFICATION-LOG.md](VERIFICATION-LOG.md).
+
 This is **not** the org’s production compile pipeline. Day-to-day builds stay on [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler).
 
 | Repo | Job |

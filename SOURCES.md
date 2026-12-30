@@ -24,4 +24,4 @@ Digest check used for this pin:
 
 `ghcr.io/antelopeio/cdt:4.1.0` is not a published tag. CI on `main` failed while pulling it ([run 48336978274](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/48336978274)).
 
-Wasm hashes are recorded only from a GitHub Actions run of this repo. Local compiles are a development check, not a verification claim.
+Wasm hashes are recorded only from a GitHub Actions run of this repo. Local compiles are a development check, not a verification claim. The recorded `ping` hashes are in [VERIFICATION-LOG.md](VERIFICATION-LOG.md).

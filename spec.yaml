@@ -2,9 +2,9 @@ name: px-ci-cdt-deterministic-compiler
 track: contract-examples
 trust: digest-pinned-compile
 observed:
-  docker_pull: false
-  cdt_cpp: false
-  double_compile_match: false
+  docker_pull: true
+  cdt_cpp: true
+  double_compile_match: true
 image: waxteam/cdt:v5.0.3wax02-v4.1.0@sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a
 flags: [-O3, -Werror, -abigen]
 outputs: [wasm, abi, manifest.sha256]
