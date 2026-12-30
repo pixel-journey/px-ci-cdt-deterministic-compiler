@@ -1,31 +1,37 @@
-# Worked examples — pins, not binaries
+# Worked examples — digest pin and ping compile
 
-Nothing here was compiled. The examples are the two workflow files and what a caller would pass.
+## CI compile job
 
-## Owned workflow
+File: `.github/workflows/px-contract-build.yml`
+
+| Input | Example |
+| --- | --- |
+| Image | `waxteam/cdt:v5.0.3wax02-v4.1.0@sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a` |
+| Flags | `-O3 -Werror -abigen -contract ping` |
+| Source | `contracts/ping/ping.cpp` |
+| Outputs | `build/ping.wasm`, `build/ping.abi`, `manifest.sha256` |
+
+The job compiles twice (`build/pass-a` and `build/pass-b`) and `cmp`s the artifacts.
+
+## Reusable workflow
 
 File: `.github/workflows/cdt-deterministic.yml`
 
 | Input | Example |
 | --- | --- |
-| Image | `waxteam/cdt:ce-v1.3.1wax01-v4.1.1wax01` |
+| Image | same digest pin |
 | Flags | `-O3 -Werror -abigen` |
-| `source` | path inside the **caller** repo, e.g. `contracts/pxexample/pxexample.cpp` |
-| `contract` | output stem, e.g. `pxexample` |
-| Claimed outputs | `build/<contract>.wasm`, `.abi`, `manifest.sha256` |
+| `source` | path inside the **caller** repo, e.g. `contracts/ping/ping.cpp` |
+| `contract` | output stem, e.g. `ping` |
 
-`spec.yaml` records `docker_pull: false` and `cdt_cpp: false`. Those booleans are the worked example: the pin is written down, the run is not.
+`compile-ping.yml` is the in-repo caller.
 
-## The other file in this repo
+## Production pin (same image family, different repo)
 
-`.github/workflows/px-contract-build.yml` uses `ghcr.io/antelopeio/cdt:4.1.0`. Same repository, different image. Teaching point: do not quote “the pin” without naming the file.
-
-## Production pin (not this repo)
-
-`wax-contract-compiler` last recorded image: `waxteam/cdt:v5.0.3wax02-v4.1.0`. Wasm for `pxexample`, `pxguard`, `pxnotify`, and later contracts lives there. Copying a SHA from that repo into this README would be a false claim.
+`wax-contract-compiler` uses tag `waxteam/cdt:v5.0.3wax02-v4.1.0`. This repo locks that tag to digest `sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a`. Wasm hashes from the production repo are not hashes of `ping` in this repo.
 
 ## Exercise
 
-1. Name both images from the YAML, not from memory.
+1. Name the digest from the YAML, not from memory.
 2. Say which file is `workflow_call` only.
-3. Explain why a green `npm test` in this repo is not a wasm.
+3. Explain why a matching local hash is still not a CI claim.
