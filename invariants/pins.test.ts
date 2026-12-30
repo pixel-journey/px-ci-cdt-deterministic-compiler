@@ -3,23 +3,23 @@ import test from "node:test";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  OWNED_IMAGE,
-  SECONDARY_IMAGE,
+  CDT_DIGEST,
+  CDT_IMAGE,
+  CDT_TAG,
   OWNED_FLAGS,
-  assertDistinctPins,
+  UNPUBLISHED_IMAGE,
   documentsOwnedPin,
+  documentsUnpublishedPin,
   documentsWerror,
-  documentsSecondaryPin,
 } from "./pins.ts";
 
-test("owned and secondary image pins differ", () => {
-  assertDistinctPins(OWNED_IMAGE, SECONDARY_IMAGE);
-  assert.notEqual(OWNED_IMAGE, SECONDARY_IMAGE);
-});
-
-test("owned pin is the waxteam WAX CDT tag", () => {
-  assert.match(OWNED_IMAGE, /^waxteam\/cdt:/);
-  assert.equal(OWNED_IMAGE, "waxteam/cdt:ce-v1.3.1wax01-v4.1.1wax01");
+test("pin is the documented WAX CDT tag locked by digest", () => {
+  assert.equal(CDT_TAG, "waxteam/cdt:v5.0.3wax02-v4.1.0");
+  assert.equal(
+    CDT_DIGEST,
+    "sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a"
+  );
+  assert.equal(CDT_IMAGE, `${CDT_TAG}@${CDT_DIGEST}`);
 });
 
 test("owned flags include -Werror", () => {
@@ -28,37 +28,39 @@ test("owned flags include -Werror", () => {
   assert.ok(OWNED_FLAGS.includes("-abigen"));
 });
 
-test("helpers detect pins in sample workflow text", () => {
+test("helpers detect the digest pin in sample workflow text", () => {
   const sample = `
-    waxteam/cdt:ce-v1.3.1wax01-v4.1.1wax01
+    ${CDT_IMAGE}
     cdt-cpp -O3 -Werror -abigen
   `;
   assert.equal(documentsOwnedPin(sample), true);
   assert.equal(documentsWerror(sample), true);
-  assert.equal(documentsSecondaryPin(sample), false);
+  assert.equal(documentsUnpublishedPin(sample), false);
 });
 
-test("if workflow files exist on disk, owned file documents owned pin", () => {
+function workflowPath(name: string): string | undefined {
   const candidates = [
-    join(process.cwd(), ".github/workflows/cdt-deterministic.yml"),
-    join(process.cwd(), "../.github/workflows/cdt-deterministic.yml"),
+    join(process.cwd(), ".github/workflows", name),
+    join(process.cwd(), "../.github/workflows", name),
   ];
-  const path = candidates.find((p) => existsSync(p));
-  if (!path) return;
+  return candidates.find((p) => existsSync(p));
+}
+
+test("owned workflow documents the digest pin and not the unpublished ghcr tag", () => {
+  const path = workflowPath("cdt-deterministic.yml");
+  assert.ok(path, "cdt-deterministic.yml must exist");
   const text = readFileSync(path, "utf8");
   assert.equal(documentsOwnedPin(text), true);
   assert.equal(documentsWerror(text), true);
-  assert.equal(documentsSecondaryPin(text), false);
+  assert.equal(documentsUnpublishedPin(text), false);
+  assert.equal(text.includes(UNPUBLISHED_IMAGE), false);
 });
 
-test("if secondary workflow exists, it documents the secondary pin", () => {
-  const candidates = [
-    join(process.cwd(), ".github/workflows/px-contract-build.yml"),
-    join(process.cwd(), "../.github/workflows/px-contract-build.yml"),
-  ];
-  const path = candidates.find((p) => existsSync(p));
-  if (!path) return;
+test("compile job documents the same digest pin", () => {
+  const path = workflowPath("px-contract-build.yml");
+  assert.ok(path, "px-contract-build.yml must exist");
   const text = readFileSync(path, "utf8");
-  assert.equal(documentsSecondaryPin(text), true);
-  assert.equal(documentsOwnedPin(text), false);
+  assert.equal(documentsOwnedPin(text), true);
+  assert.equal(documentsWerror(text), true);
+  assert.equal(documentsUnpublishedPin(text), false);
 });

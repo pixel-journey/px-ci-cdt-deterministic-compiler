@@ -1,27 +1,27 @@
-/** Attack / honesty notes that match the workflow files. Not a compile claim. */
+/** Honesty notes that match the workflow files. Compile claims need a CI run. */
 export const invariants = [
   {
-    id: "owned-pinned-image",
+    id: "digest-pinned-image",
     expect:
-      "cdt-deterministic.yml pins waxteam/cdt:ce-v1.3.1wax01-v4.1.1wax01. That is the owned quest pin.",
+      "Compile workflows pin waxteam/cdt:v5.0.3wax02-v4.1.0@sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a.",
   },
   {
-    id: "secondary-pinned-image",
+    id: "unpublished-ghcr-tag",
     expect:
-      "px-contract-build.yml pins ghcr.io/antelopeio/cdt:4.1.0. Two pins are not one pin.",
+      "ghcr.io/antelopeio/cdt:4.1.0 is unpublished and must not appear as a compile pin.",
   },
   {
     id: "warnings-are-failures",
-    expect: "Owned workflow passes -Werror. A warning fails the job when it runs.",
+    expect: "Compile jobs pass -Werror. A warning fails the job.",
   },
   {
-    id: "tooling-only-secondary",
+    id: "double-compile",
     expect:
-      "Secondary workflow: empty contracts/src exits 0 instead of failing cdt-cpp.",
+      "CI compiles ping twice and fails if wasm or abi hashes differ.",
   },
   {
     id: "manifest",
     expect:
-      "Owned workflow tees build/manifest.sha256 when wasm and abi exist. No manifest is claimed here until a run is recorded.",
+      "A verified hash needs a recorded Actions run, the artifact, and the digest pin named in the same sentence.",
   },
 ];

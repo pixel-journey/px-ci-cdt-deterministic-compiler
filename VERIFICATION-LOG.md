@@ -1,39 +1,43 @@
 # Verification Log
 
-**Trust:** workflow-file-only  
-**Updated:** 2026-11-10
+**Trust:** digest-pinned compile  
+**Updated:** 2026-12-30
 
 | Claim | Status | Evidence |
 | --- | --- | --- |
-| `cdt-deterministic.yml` exists and is callable | **documented** | `.github/workflows/cdt-deterministic.yml` |
-| Pin `waxteam/cdt:ce-v1.3.1wax01-v4.1.1wax01` written in owned workflow | **documented** | same file; `invariants/pins.ts` + tests |
-| Flags `-O3 -Werror -abigen` written | **documented** | same file; pin tests |
-| Owned pin ≠ secondary pin | **tested** | `invariants/pins.test.ts` |
-| Workflow executed successfully | **not claimed** | no run recorded in *this* repo |
-| Docker image pulled | **not claimed** | |
-| wasm / abi produced **by this educational workflow** | **not claimed** | |
-| manifest.sha256 verified **here** | **not claimed** | |
-| Deployed contract matches manifest | **not claimed** | |
-| Second workflow `px-contract-build.yml` uses different pin | **documented** | `ghcr.io/antelopeio/cdt:4.1.0` |
-| Second workflow has been run here | **not claimed** | |
+| Compile workflows pin `waxteam/cdt:v5.0.3wax02-v4.1.0` by digest | **documented** | `.github/workflows/px-contract-build.yml`, `.github/workflows/cdt-deterministic.yml` |
+| Digest `sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a` matches the Docker Hub tag | **verified** | Hub tag API, registry `Docker-Content-Digest`, `docker pull` of tag@digest |
+| `ghcr.io/antelopeio/cdt:4.1.0` failed `main` CI | **verified** | [run 48336978274](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/48336978274): `not found` |
+| Flags `-O3 -Werror -abigen` written | **documented** | same workflow files; pin tests |
+| PR CI pulled the digest pin | **verified** | [compile-and-verify 52772477433](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477433) and [compile-ping 52772477706](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477706): `Digest: sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a` |
+| `ping.wasm` / `ping.abi` produced by this repo | **verified** | same runs; artifacts [compiled-contract-artifacts](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477433/artifacts/18250246891) and [wasm-abi-ping](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477706/artifacts/18250032496) |
+| Double compile hashes matched | **verified** | compile-and-verify printed identical pass-a and pass-b hashes; both jobs `cmp` succeeded |
+| Deployed contract matches manifest | **not claimed** | this repo does not deploy |
 
-## Org production wasm (different repo — do not conflate)
+## Recorded `ping` hashes
 
-Verified builds live only under [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler) with pin `waxteam/cdt:v5.0.3wax02-v4.1.0`:
+Source: `contracts/ping/ping.cpp`  
+Pin: `waxteam/cdt:v5.0.3wax02-v4.1.0@sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a`  
+Flags: `-O3 -Werror -abigen -contract ping`
 
-| Contract | Run | WASM SHA256 (prefix) |
-| --- | --- | --- |
-| `hello` | earlier | `462998c81dc0…` |
-| `pxexample` | [22](https://github.com/pixel-journey/wax-contract-compiler/actions/runs/42819559097) | `dd1b7bf5526e…` |
-| `pxguard` | [24](https://github.com/pixel-journey/wax-contract-compiler/actions/runs/42821960554) | `da54a7088823…` |
-| `pxnotify` | [25](https://github.com/pixel-journey/wax-contract-compiler/actions/runs/42823050242) | `ab68a840ee26…` |
+| File | SHA-256 | Workflow | Run |
+| --- | --- | --- | --- |
+| `ping.wasm` | `10689b6379c1fe695bc01a5c184ff096c761f180573dd59192036a215112933b` | `px-contract-build.yml` | [52772477433](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477433) |
+| `ping.abi` | `536231191b794a788e7a8449e8cc3097b7c20df0fe12a22fd262c3e9cacb798b` | `px-contract-build.yml` | [52772477433](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477433) |
+| `ping.wasm` | `10689b6379c1fe695bc01a5c184ff096c761f180573dd59192036a215112933b` | `cdt-deterministic.yml` via `compile-ping.yml` | [52772477706](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477706) |
+| `ping.abi` | `536231191b794a788e7a8449e8cc3097b7c20df0fe12a22fd262c3e9cacb798b` | `cdt-deterministic.yml` via `compile-ping.yml` | [52772477706](https://github.com/pixel-journey/px-ci-cdt-deterministic-compiler/actions/runs/52772477706) |
 
-Those are **not** outputs of this educational `workflow_call`. Owned education pin stays distinct on purpose (see vault [FORWARD.md](https://github.com/pixel-journey/px-contract-examples-vault/blob/main/docs/FORWARD.md) pin policy).
+Those two runs compiled `ping` twice each. The wasm and abi hashes matched within each run, and the two workflows produced the same hashes.
+
+## Org production wasm (different repo)
+
+Verified production builds live under [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler). Those hashes are **not** outputs of this repository.
 
 ## Policy
 
-Flip a compile claim on **this** repo to VERIFIED only after:
+A compile claim on **this** repo stays VERIFIED only while:
 
-1. A recorded GitHub Actions run of **this** owned workflow (link or run id)
+1. A recorded GitHub Actions run of **this** repository (link or run id)
 2. Artifact or committed `manifest.sha256` / `SHA256SUMS.txt` from that run
-3. Explicit note of which workflow file and which image pin produced it
+3. Explicit note of which workflow file and which image digest produced it
+4. For a reproducibility claim: the same run compiled twice and the hashes matched

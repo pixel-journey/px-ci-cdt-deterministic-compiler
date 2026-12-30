@@ -6,43 +6,78 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+# Documented WAX CDT pin. Digest verified against Docker Hub tag
+# waxteam/cdt:v5.0.3wax02-v4.1.0 and registry manifest
+# sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a.
+env:
+  CDT_IMAGE: waxteam/cdt:v5.0.3wax02-v4.1.0@sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a
+  CDT_DIGEST: sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a
+
 jobs:
   compile-and-verify:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/antelopeio/cdt:4.1.0
+    # Checkout stays on the GitHub-hosted runner. This image ships cdt-cpp
+    # 4.1.0 and has no git or Node, so actions/checkout cannot run inside it.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Compile
+      - name: Pull pinned CDT image
         run: |
-          mkdir -p build
-          shopt -s nullglob
-          sources=(contracts/src/*.cpp)
-          if [ ${#sources[@]} -eq 0 ]; then
-            echo "No contracts/src/*.cpp — tooling-only quest."
-            exit 0
-          fi
-          cdt-cpp -I ./contracts/include -I ./include \
-            -O3 -Wall -Wextra -Werror --abigen \
-            "${sources[@]}" \
-            -o ./build/contract.wasm
+          set -euo pipefail
+          docker pull "$CDT_IMAGE"
+          pulled="$(docker image inspect --format '{{index .RepoDigests 0}}' "$CDT_IMAGE")"
+          echo "pulled $pulled"
+          echo "$pulled" | grep -F "$CDT_DIGEST"
 
-      - name: SHA-256 manifest
+      - name: Compile twice and compare hashes
         run: |
-          if [ -d build ]; then
-            cd build
-            sha256sum *.wasm *.abi > SHA256SUMS.txt || true
-            cat SHA256SUMS.txt || true
-          fi
+          set -euo pipefail
+          mkdir -p build/pass-a build/pass-b
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/work \
+            -w /work \
+            "$CDT_IMAGE" \
+            bash -lc '
+              set -euo pipefail
+              # Published image omits runtime libs that the toolchain loads:
+              # libz3.so.4 for clang, libxml2.so.2 for wasm-ld.
+              apt-get update -qq
+              DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libz3-4 libxml2 >/dev/null
+              compile() {
+                local out="$1"
+                mkdir -p "$out"
+                cdt-cpp contracts/ping/ping.cpp \
+                  -o "$out/ping.wasm" \
+                  -abigen \
+                  -O3 \
+                  -Werror \
+                  -contract ping
+              }
+              compile build/pass-a
+              compile build/pass-b
+            '
+          test -s build/pass-a/ping.wasm
+          test -s build/pass-a/ping.abi
+          test -s build/pass-b/ping.wasm
+          test -s build/pass-b/ping.abi
+          sha256sum build/pass-a/ping.wasm build/pass-a/ping.abi | tee build/manifest.sha256
+          sha256sum build/pass-b/ping.wasm build/pass-b/ping.abi | tee build/manifest.pass-b.sha256
+          cmp build/pass-a/ping.wasm build/pass-b/ping.wasm
+          cmp build/pass-a/ping.abi build/pass-b/ping.abi
+          cp build/pass-a/ping.wasm build/pass-a/ping.abi build/
+          (cd build && sha256sum ping.wasm ping.abi | tee SHA256SUMS.txt)
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: compiled-contract-artifacts
           path: |
-            build/*.wasm
-            build/*.abi
+            build/ping.wasm
+            build/ping.abi
             build/SHA256SUMS.txt
-          if-no-files-found: warn
+            build/manifest.sha256
+          if-no-files-found: error

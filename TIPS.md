@@ -1,41 +1,40 @@
-# Tips — educational CDT workflows (no recorded compile)
+# Tips — digest-pinned CDT compile
 
-## Two files, two pins
+## Pin
 
-| File | Image pin (text only) |
+| File | Image pin |
 | --- | --- |
-| `cdt-deterministic.yml` | `waxteam/cdt:ce-v1.3.1wax01-v4.1.1wax01` |
-| `px-contract-build.yml` | `ghcr.io/antelopeio/cdt:4.1.0` |
-
-Do not answer "which image?" with a single tag. The quest this repo owns is the **first** file (`workflow_call`). The second is a different contract.
+| `cdt-deterministic.yml` | `waxteam/cdt:v5.0.3wax02-v4.1.0@sha256:2408eacffecc3774a2157da22b9a0388d6b86e6d70d3e212c0aa78a86877346a` |
+| `px-contract-build.yml` | same digest pin |
 
 ## Do
 
-- Say **workflow file** until a run URL and a manifest exist.
-- Let the **caller** repo own the C++ path. This repo does not vendor `pxexample.cpp` as the thing being compiled.
+- Pull `tag@digest`, then confirm the digest after the pull.
+- Check out on the runner. This image has no git or Node.
+- Install `libz3-4` and `libxml2` in the container before `cdt-cpp`.
+- Compile twice and fail if hashes differ.
+- Name the workflow file and the digest when you quote a hash.
 - Keep day-to-day builds on [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler).
-- Treat `-Werror` as intentional: a warning fails the build once a job actually runs.
 
 ## Don't
 
-- Claim "wasm verified" from YAML text alone.
-- Treat `tests/invariants.spec.ts` as an asserting test (it exports hope-shaped strings).
-- Mix flag sets: owned job uses `-O3 -Werror -abigen`; the second job also has `-Wall -Wextra` and `--abigen`.
+- Pull `ghcr.io/antelopeio/cdt:4.1.0`. That tag is unpublished.
+- Claim "wasm verified" from YAML text or from a local compile alone.
+- Use `-Wextra -Werror` with this CDT without handling unused-parameter warnings in the headers.
 - Install CDT with host `apt-get` and call it the same pin.
 
 ## Common mistakes
 
-1. Pasting the first Docker line you see and assuming both workflows share it.
-2. Copying the workflow into a lab and reporting wasm without a run id.
-3. Quoting the `ghcr.io` image as the owned pin.
-4. Using `SHA256SUMS.txt` and `manifest.sha256` as if they were the same artifact name.
+1. Pinning only the tag `v5.0.3wax02-v4.1.0`.
+2. Running `actions/checkout` inside the CDT image.
+3. Treating empty output as a successful compile.
+4. Copying a SHA from `wax-contract-compiler` into this README.
 
 ## Bar for "verified"
 
 1. Recorded Actions run (URL or id).
 2. Artifact or committed hash from that run.
-3. Sentence that names **which file** and **which image pin** produced it.
-
-Until then, every vault course that says "uncompiled sketch" is correct.
+3. Sentence that names **which file** and **which image digest** produced it.
+4. Double-compile match in that same run, if the claim is reproducibility.
 
 Related: [EDUCATION.md](EDUCATION.md) · [VERIFICATION-LOG.md](VERIFICATION-LOG.md) · [wax-contract-compiler](https://github.com/pixel-journey/wax-contract-compiler) · [template](https://github.com/pixel-journey/px-antelope-contract-template)
